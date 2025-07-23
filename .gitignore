@@ -1,0 +1,5 @@
+data/test1/
+data/train/
+model/
+data/sampleSubmission.csv
+__pycache__
