@@ -3,3 +3,4 @@ data/train/
 model/
 data/sampleSubmission.csv
 __pycache__
+Evaluate_Result/

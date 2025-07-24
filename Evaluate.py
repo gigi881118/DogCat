@@ -18,6 +18,7 @@ import argparse
 import sys
 from tensorflow.keras.models import load_model
 from sklearn.metrics import f1_score, classification_report, confusion_matrix, accuracy_score,roc_auc_score,roc_curve, auc
+from datetime import datetime
 
 
 #%%
@@ -39,17 +40,21 @@ parser = argparse.ArgumentParser()
 # 定義參數
 parser.add_argument('--evaluate_df', type=str, default='test', help='train or val or test(default: %(default)s)')
 parser.add_argument('--img_dir', type=str, default='data/train/', help='儲存所有影像的路徑(default: %(default)s)')
+parser.add_argument('--save_img_dir', type=str, default='Evaluate_Result/', help='將執行過程中產生的圖檔儲存至指定路徑(default: %(default)s)')
 parser.add_argument('--batch_size', type=int, default=8, help='default: %(default)s')
 parser.add_argument('--model_path', type=str, default='model/model.h5', help='儲存模型的路徑 (default: %(default)s)')
 parser.add_argument('--history', type=bool, default=True, help='Show history plot or not  (default: %(default)s)')
 parser.add_argument('--img_shape', type=int, nargs=2, default=[224, 224], metavar=('HEIGHT', 'WIDTH'),
                     help='(height, width), channels 固定為 3, 若是 load_model 失敗則須指定 img_shape (default: %(default)s)')
 args = parser.parse_args(args=[]) if 'ipykernel' in sys.argv[0] else parser.parse_args()
+
 print(args)
 
 
 # %%
 # Load Model
+
+model = None
 
 try:
     model = load_model(args.model_path)
@@ -59,16 +64,18 @@ except Exception as e:
     print(f"load_model 讀取失敗，請改用 load_weights")
     print("Trying to load weights from:", args.model_path)
 
-
-try:
-    from Model import create_model
-    img_shape = tuple(args.img_shape + [3])  #指定影像shape
-    model = create_model(img_shape = img_shape)
-    model.load_weights(args.model_path)
-    print("Load Successfully")
-except Exception as e:
-    print(f"讀取失敗, error: {e}")
-
+if model == None:
+    try:
+        from Model import create_model
+        img_shape = tuple(args.img_shape + [3])  #指定影像shape
+        model = create_model(img_shape = img_shape)
+        model.load_weights(args.model_path)
+        print("Load Successfully")
+    except Exception as e:
+        print(f"讀取失敗, error: {e}")
+else:
+    print("無法成功載入模型，系統將結束程式執行")
+    exit() 
 
 
 
@@ -97,10 +104,16 @@ test_generator = CustomDataGenerator(data, base_dir, batch_size=test_bs, target_
 # print(labels.shape) #image shape: (bs, )
 # plt.imshow(images[0])
 
+#%%
+## Create folder for saving images
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+save_path = args.save_img_dir + timestamp
+if not os.path.exists(save_path):
+    os.makedirs(save_path)
+
 
 #%%
 # # 繪製訓練期間之 loss 曲線 /  Acc 曲線
-
 if args.history:
     fname = args.model_path.replace("h5", "pkl")
     with open(fname, 'rb') as f:
@@ -114,7 +127,11 @@ if args.history:
     plt.title('Training and Validation Loss')
     plt.legend()
     plt.grid(True)
+    savename = save_path + "/loss_plot.jpg"
+    plt.savefig(savename, dpi=300, bbox_inches='tight')  
     # plt.show()
+    plt.close()
+
 
     # 繪製 Acc 曲線
     plt.plot(history0['acc'], marker='o', linestyle='-', color='blue', label='Train ACC')   # 藍色圓點實線
@@ -124,7 +141,10 @@ if args.history:
     plt.title('Training and Validation ACC')
     plt.legend()
     plt.grid(True)
-    plt.show()
+    savename = save_path + "/acc_plot.jpg"
+    plt.savefig(savename, dpi=300, bbox_inches='tight')  
+    # plt.show()
+    plt.close()
 
 
 #%%
@@ -142,12 +162,27 @@ print(classification_report(y_test, y_pred))
 gc.collect()
 tf.keras.backend.clear_session()
 
+acc = accuracy_score(y_test, y_pred)
+report = classification_report(y_test, y_pred)
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.axis('off')
+text = f"Accuracy: {acc:.4f}\n\nClassification Report:\n{report}"
+ax.text(0.01, 0.99, text, verticalalignment='top', fontsize=12, fontfamily='monospace')
+savename = save_path + "/classification_report.jpg"
+plt.savefig(savename, dpi=300, bbox_inches='tight')  
+# plt.show()
+plt.close()
+
 ### Confusion Matrix ###
 cm = confusion_matrix(y_test, y_pred)
 sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=['Class 0', 'Class 1'], yticklabels=['Class 0', 'Class 1'])
 plt.xlabel('Predicted Labels')
 plt.ylabel('True Labels')
 plt.title('Confusion Matrix')
+savename = save_path + "/CM.jpg"
+plt.savefig(savename, dpi=300, bbox_inches='tight')  
+# plt.show()
+plt.close()
 
 
 # Compute ROC curve and AUC
@@ -166,8 +201,9 @@ plt.ylabel('True Positive Rate')
 plt.title('ROC Curve')
 plt.legend(loc='lower right')
 plt.grid()
-plt.show()
+savename = save_path + "/ROC_Curve.jpg"
+plt.savefig(savename, dpi=300, bbox_inches='tight')  
+# plt.show()
+plt.close()
 
 
-
-# %%
