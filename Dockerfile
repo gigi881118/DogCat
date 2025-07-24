@@ -6,6 +6,6 @@ RUN apt-get update && \
     ln -sf python3.9 /usr/bin/python3
     
 COPY requirements.txt requirements.txt
-RUN pip install -f requirements.txt
+RUN pip install -r requirements.txt
 # 選擇性：建立工作目錄
 WORKDIR /app
