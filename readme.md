@@ -33,16 +33,23 @@ DogCat/ <br>
     ├── test_df.csv  
 ├── requirements.txt               
 ├── README.md   # This file
+├── Dockerfile  # Setup Tensorflow Enviroment
 ```
 
 
 ## 🚀 How to Run
 
-1. Install requirements:
+1. Build Docker image and run 
+   ```bash
+   docker build -t dogcats .
 
+   docker run -it --gpus all -v .:"/app" dogcats
+   ```
+   <!-- Install requirements: -->
+<!-- 
    ```bash
    pip install -r requirements.txt
-   ```
+   ``` -->
 <br>
 
 2. Train Test Split
