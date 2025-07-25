@@ -26,6 +26,7 @@ DogCat/ <br>
 ├── toolkit/                 
     ├── Train_Test_Split.py     # Saved train,val,test csv at data/
 ├── model/                      # Saved models and histories
+├── Evaluate_Result/            # Saved evaluate result from Evaluate.py
 ├── data/                       
     ├── train/                  # images
     ├── train_df.csv  
@@ -86,6 +87,7 @@ DogCat/ <br>
    ```bash
    python Evaluate.py   --evaluate_df 'test'
                         --img_dir 'data/train/'
+                        --save_img_dir 'Evaluate_Result/'
                         --batch_size 8
                         --model_path 'model/model.h5'
                         --history True
