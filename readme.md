@@ -76,7 +76,7 @@ DogCat/ <br>
                    --epochs 50
                    --img_shape 224 224
                    --val_batch_size 200
-                   --earlyStop False
+                   --earlyStop True
                    --patience 5
                    --model_path 'model/model.h5'
                    --verbose 1
